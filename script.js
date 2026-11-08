@@ -1,275 +1,388 @@
-/* =====================================================
-   MARIETTA HUGHES MERCY - WEBSITE JAVASCRIPT
-   ===================================================== */
+/* ============================================================
+   MARIETTA HUGHES — Book Marketing Strategist
+   Main JavaScript (Vanilla JS — No Frameworks)
+   ============================================================ */
 
-document.addEventListener('DOMContentLoaded', function() {
-
-    // ===== PRELOADER =====
+/* ----- PRELOADER ----- */
+window.addEventListener('load', () => {
+  setTimeout(() => {
     const preloader = document.getElementById('preloader');
-    window.addEventListener('load', function() {
-        setTimeout(function() {
-            preloader.classList.add('hidden');
-        }, 2200);
-    });
-
-    // Fallback: hide preloader after 4 seconds regardless
-    setTimeout(function() {
-        preloader.classList.add('hidden');
-    }, 4000);
-
-    // ===== NAVBAR SCROLL =====
-    const navbar = document.getElementById('navbar');
-    const backToTop = document.getElementById('backToTop');
-
-    window.addEventListener('scroll', function() {
-        const scrollY = window.scrollY;
-
-        // Navbar background
-        if (scrollY > 80) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-
-        // Back to top button
-        if (scrollY > 600) {
-            backToTop.classList.add('visible');
-        } else {
-            backToTop.classList.remove('visible');
-        }
-    });
-
-    backToTop.addEventListener('click', function() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    // ===== MOBILE MENU =====
-    const hamburger = document.getElementById('hamburger');
-    const navLinks = document.getElementById('navLinks');
-
-    hamburger.addEventListener('click', function() {
-        hamburger.classList.toggle('active');
-        navLinks.classList.toggle('active');
-    });
-
-    // Close menu on link click
-    document.querySelectorAll('.nav-links a').forEach(function(link) {
-        link.addEventListener('click', function() {
-            hamburger.classList.remove('active');
-            navLinks.classList.remove('active');
-        });
-    });
-
-    // Close menu on outside click
-    document.addEventListener('click', function(e) {
-        if (!hamburger.contains(e.target) && !navLinks.contains(e.target)) {
-            hamburger.classList.remove('active');
-            navLinks.classList.remove('active');
-        }
-    });
-
-    // ===== ACTIVE NAV LINK ON SCROLL =====
-    const sections = document.querySelectorAll('section[id]');
-
-    window.addEventListener('scroll', function() {
-        let current = '';
-        sections.forEach(function(section) {
-            const sectionTop = section.offsetTop - 120;
-            if (window.scrollY >= sectionTop) {
-                current = section.getAttribute('id');
-            }
-        });
-
-        document.querySelectorAll('.nav-link').forEach(function(link) {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === '#' + current) {
-                link.classList.add('active');
-            }
-        });
-    });
-
-    // ===== COUNTER ANIMATION =====
-    const counters = document.querySelectorAll('.stat-number');
-    let countersAnimated = false;
-
-    function animateCounters() {
-        if (countersAnimated) return;
-        countersAnimated = true;
-
-        counters.forEach(function(counter) {
-            const target = parseInt(counter.getAttribute('data-target'));
-            const duration = 2000;
-            const startTime = performance.now();
-
-            function updateCounter(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-
-                // Easing function: ease out cubic
-                const eased = 1 - Math.pow(1 - progress, 3);
-                const currentValue = Math.floor(eased * target);
-
-                counter.textContent = currentValue;
-
-                if (progress < 1) {
-                    requestAnimationFrame(updateCounter);
-                } else {
-                    counter.textContent = target;
-                }
-            }
-
-            requestAnimationFrame(updateCounter);
-        });
-    }
-
-    // ===== SCROLL REVEAL ANIMATIONS =====
-    const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
-
-    const revealObserver = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-
-                // Trigger counter animation when hero stats are visible
-                if (entry.target.closest('.hero')) {
-                    animateCounters();
-                }
-            }
-        });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    });
-
-    revealElements.forEach(function(el) {
-        revealObserver.observe(el);
-    });
-
-    // Also observe hero stats directly
-    const heroStats = document.querySelector('.hero-stats');
-    if (heroStats) {
-        const statsObserver = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-                if (entry.isIntersecting) {
-                    animateCounters();
-                }
-            });
-        }, { threshold: 0.5 });
-        statsObserver.observe(heroStats);
-    }
-
-    // ===== SERVICE FILTER TABS =====
-    const tabBtns = document.querySelectorAll('.tab-btn');
-    const serviceCards = document.querySelectorAll('.service-card');
-
-    tabBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            // Update active tab
-            tabBtns.forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
-
-            const filter = btn.getAttribute('data-filter');
-
-            serviceCards.forEach(function(card) {
-                if (filter === 'all' || card.getAttribute('data-category') === filter) {
-                    card.classList.remove('hidden');
-                    card.style.animation = 'fadeInUp 0.5s ease forwards';
-                } else {
-                    card.classList.add('hidden');
-                }
-            });
-        });
-    });
-
-    // ===== FAQ ACCORDION =====
-    const faqItems = document.querySelectorAll('.faq-item');
-
-    faqItems.forEach(function(item) {
-        const question = item.querySelector('.faq-question');
-
-        question.addEventListener('click', function() {
-            const isActive = item.classList.contains('active');
-
-            // Close all
-            faqItems.forEach(function(faq) {
-                faq.classList.remove('active');
-            });
-
-            // Open clicked if it wasn't active
-            if (!isActive) {
-                item.classList.add('active');
-            }
-        });
-    });
-
-    // ===== FORM SUBMISSION WITH FORMSPREE =====
-    const form = document.getElementById('contactForm');
-
-    form.addEventListener('submit', function(e) {
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-        submitBtn.disabled = true;
-
-        // Let the form submit naturally to Formspree
-        // Add a small delay to show loading state
-        setTimeout(function() {
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-        }, 3000);
-    });
-
-    // ===== SMOOTH SCROLL FOR ALL ANCHOR LINKS =====
-    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                const offsetTop = target.offsetTop - 80;
-                window.scrollTo({
-                    top: offsetTop,
-                    behavior: 'smooth'
-                });
-            }
-        });
-    });
-
-    // ===== PARALLAX EFFECT ON HERO =====
-    window.addEventListener('scroll', function() {
-        const scrollY = window.scrollY;
-        const particles = document.querySelectorAll('.particle');
-
-        particles.forEach(function(particle, index) {
-            const speed = 0.3 + (index * 0.05);
-            particle.style.transform = 'translateY(' + (scrollY * speed * -0.3) + 'px)';
-        });
-    });
-
-    // ===== TYPING EFFECT FOR HERO (subtle) =====
-    const heroHighlight = document.querySelector('.hero-highlight');
-    if (heroHighlight) {
-        heroHighlight.style.opacity = '0';
-        setTimeout(function() {
-            heroHighlight.style.transition = 'opacity 1s ease';
-            heroHighlight.style.opacity = '1';
-        }, 800);
-    }
-
+    if (preloader) preloader.classList.add('loaded');
+  }, 500);
 });
 
-// ===== CSS ANIMATION KEYFRAME (injected) =====
-const styleSheet = document.createElement('style');
-styleSheet.textContent = `
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
+/* ----- MAIN DOM READY ----- */
+document.addEventListener('DOMContentLoaded', () => {
+
+  /* ==============================
+     1. NAVIGATION
+     ============================== */
+  const header = document.getElementById('siteHeader');
+  const navToggle = document.getElementById('navToggle');
+  const navMenu = document.getElementById('navMenu');
+
+  // Scroll effect — add .scrolled after 50px
+  if (header) {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // run once on load
+  }
+
+  // Mobile menu toggle
+  if (navToggle && navMenu) {
+    navToggle.addEventListener('click', () => {
+      const isActive = navMenu.classList.contains('active');
+      navToggle.classList.toggle('active', !isActive);
+      navMenu.classList.toggle('active', !isActive);
+      document.body.classList.toggle('menu-open', !isActive);
+    });
+
+    // Close mobile menu when a nav link is clicked
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navToggle.classList.remove('active');
+        navMenu.classList.remove('active');
+        document.body.classList.remove('menu-open');
+      });
+    });
+
+    // Close mobile menu on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+        navToggle.classList.remove('active');
+        navMenu.classList.remove('active');
+        document.body.classList.remove('menu-open');
+      }
+    });
+  }
+
+  /* ==============================
+     2. SMOOTH SCROLL (anchor links)
+     ============================== */
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      const targetId = this.getAttribute('href');
+      if (targetId === '#') return;
+      const target = document.querySelector(targetId);
+      if (target) {
+        e.preventDefault();
+        const headerHeight = header ? header.offsetHeight : 0;
+        const targetPosition = target.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+        window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ==============================
+     3. ANIMATED STAT COUNTERS
+     ============================== */
+  const statNums = document.querySelectorAll('.stat-num[data-count]');
+
+  if (statNums.length > 0) {
+    const animateCounter = (el) => {
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      if (isNaN(target)) return;
+
+      // Preserve suffix (e.g. "+", "K+")
+      const originalText = el.textContent.trim();
+      const suffix = originalText.replace(/[\d,]/g, '');
+
+      const duration = 2000;
+      const startTime = performance.now();
+
+      const step = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-out cubic for natural deceleration
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(eased * target);
+
+        el.textContent = current.toLocaleString() + suffix;
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target.toLocaleString() + suffix;
         }
-        to {
-            opacity: 1;
-            transform: translateY(0);
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateCounter(entry.target);
+          counterObserver.unobserve(entry.target);
         }
-    }
-`;
-document.head.appendChild(styleSheet);
+      });
+    }, { threshold: 0.3 });
+
+    statNums.forEach(num => counterObserver.observe(num));
+  }
+
+  /* ==============================
+     4. SCROLL REVEAL ANIMATIONS
+     ============================== */
+  const revealElements = document.querySelectorAll('.reveal');
+
+  if (revealElements.length > 0) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -40px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+  }
+
+  /* ==============================
+     5. FAQ ACCORDION
+     ============================== */
+  const faqItems = document.querySelectorAll('.faq-item');
+
+  if (faqItems.length > 0) {
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      if (!question) return;
+
+      question.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+
+        // Close all other items (accordion behaviour)
+        faqItems.forEach(other => {
+          if (other !== item) {
+            other.classList.remove('open');
+            const otherQ = other.querySelector('.faq-question');
+            if (otherQ) otherQ.setAttribute('aria-expanded', 'false');
+          }
+        });
+
+        // Toggle current item
+        if (isOpen) {
+          item.classList.remove('open');
+          question.setAttribute('aria-expanded', 'false');
+        } else {
+          item.classList.add('open');
+          question.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  }
+
+  /* ==============================
+     6. CONTACT FORM (Formspree)
+     ============================== */
+  const contactForm = document.getElementById('contactForm');
+
+  if (contactForm) {
+    const submitBtn = document.getElementById('submitBtn');
+    const formSuccess = document.getElementById('formSuccess');
+    const formError = document.getElementById('formError');
+
+    // Field references
+    const fields = {
+      fullName: {
+        el: document.getElementById('fullName'),
+        error: document.getElementById('fullNameError')
+      },
+      emailAddress: {
+        el: document.getElementById('emailAddress'),
+        error: document.getElementById('emailError')
+      },
+      bookTitle: {
+        el: document.getElementById('bookTitle'),
+        error: document.getElementById('bookTitleError')
+      },
+      bookGenre: {
+        el: document.getElementById('bookGenre'),
+        error: document.getElementById('bookGenreError')
+      },
+      serviceRequired: {
+        el: document.getElementById('serviceRequired'),
+        error: document.getElementById('serviceError')
+      },
+      projectDetails: {
+        el: document.getElementById('projectDetails'),
+        error: document.getElementById('detailsError')
+      }
+    };
+
+    // Helpers
+    const showError = (field, message) => {
+      if (field.error) field.error.textContent = message;
+      const group = field.el.closest('.form-group');
+      if (group) group.classList.add('error');
+    };
+
+    const clearError = (field) => {
+      if (field.error) field.error.textContent = '';
+      const group = field.el.closest('.form-group');
+      if (group) group.classList.remove('error');
+    };
+
+    const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    // Real-time error clearing on input
+    Object.values(fields).forEach(field => {
+      if (!field.el) return;
+      const eventType = field.el.tagName === 'SELECT' ? 'change' : 'input';
+      field.el.addEventListener(eventType, () => clearError(field));
+    });
+
+    // Validate all fields
+    const validateForm = () => {
+      let valid = true;
+
+      if (!fields.fullName.el.value.trim()) {
+        showError(fields.fullName, 'Please enter your full name.');
+        valid = false;
+      } else {
+        clearError(fields.fullName);
+      }
+
+      const email = fields.emailAddress.el.value.trim();
+      if (!email) {
+        showError(fields.emailAddress, 'Please enter your email address.');
+        valid = false;
+      } else if (!isValidEmail(email)) {
+        showError(fields.emailAddress, 'Please enter a valid email address.');
+        valid = false;
+      } else {
+        clearError(fields.emailAddress);
+      }
+
+      if (!fields.bookTitle.el.value.trim()) {
+        showError(fields.bookTitle, 'Please enter your book title.');
+        valid = false;
+      } else {
+        clearError(fields.bookTitle);
+      }
+
+      if (!fields.bookGenre.el.value.trim()) {
+        showError(fields.bookGenre, 'Please select your book genre.');
+        valid = false;
+      } else {
+        clearError(fields.bookGenre);
+      }
+
+      if (!fields.serviceRequired.el.value) {
+        showError(fields.serviceRequired, 'Please select a service.');
+        valid = false;
+      } else {
+        clearError(fields.serviceRequired);
+      }
+
+      const details = fields.projectDetails.el.value.trim();
+      if (!details) {
+        showError(fields.projectDetails, 'Please describe your project briefly.');
+        valid = false;
+      } else if (details.length < 10) {
+        showError(fields.projectDetails, 'Please provide a few more details.');
+        valid = false;
+      } else {
+        clearError(fields.projectDetails);
+      }
+
+      return valid;
+    };
+
+    // Submit handler
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Hide previous messages
+      if (formSuccess) formSuccess.style.display = 'none';
+      if (formError) formError.style.display = 'none';
+
+      // Honeypot spam check
+      const gotcha = contactForm.querySelector('input[name="_gotcha"]');
+      if (gotcha && gotcha.value) return;
+
+      // Validate
+      if (!validateForm()) {
+        // Scroll to first error
+        const firstError = contactForm.querySelector('.form-group.error');
+        if (firstError) {
+          firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+
+      // Loading state
+      if (submitBtn) {
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+      }
+
+      try {
+        const formData = new FormData(contactForm);
+        const response = await fetch(contactForm.action, {
+          method: 'POST',
+          body: formData,
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.ok) {
+          if (formSuccess) {
+            formSuccess.style.display = 'block';
+            formSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          contactForm.reset();
+        } else {
+          throw new Error('Submission failed');
+        }
+      } catch (err) {
+        if (formError) {
+          formError.style.display = 'block';
+          formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.classList.remove('loading');
+          submitBtn.disabled = false;
+        }
+      }
+    });
+  }
+
+  /* ==============================
+     7. BACK TO TOP BUTTON
+     ============================== */
+  const backToTop = document.getElementById('backToTop');
+
+  if (backToTop) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        backToTop.classList.add('visible');
+      } else {
+        backToTop.classList.remove('visible');
+      }
+    }, { passive: true });
+
+    backToTop.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ==============================
+     8. FOOTER YEAR
+     ============================== */
+  const yearEl = document.getElementById('year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+});
