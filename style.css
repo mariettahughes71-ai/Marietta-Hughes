@@ -4,25 +4,28 @@
    ========================================================= */
 
 /* ============ CSS VARIABLES ============ */
-:root {
-  /* Brand Colors */
-  --black: #080706;
-  --brown: #24190F;
-  --bronze: #765331;
-  --ivory: #F6F3EE;
-  --lavender: #A99BC5;
-  --champagne: #B99A70;
 
-  /* Derivatives */
-  --ivory-soft: #EFEAE1;
-  --ivory-warm: #FAF7F2;
-  --brown-light: #3A2A1B;
-  --bronze-light: #8B6540;
-  --champagne-soft: #D4B894;
-  --black-soft: #121008;
-  --overlay: rgba(8, 7, 6, 0.75);
-  --border-soft: rgba(185, 154, 112, 0.18);
-  --border-dark: rgba(246, 243, 238, 0.12);
+:root {
+    /* Brand Colors */
+    --black: #14283F;
+    --brown: #263B50;
+    --bronze: #B58A55;
+    --ivory: #F7F5F0;
+    --lavender: #DCE5EC;
+    --champagne: #C6A36A;
+
+    /* Derivatives */
+    --ivory-soft: #FFFFFF;
+    --ivory-warm: #F0EDE6;
+    --brown-light: #3D5369;
+    --bronze-light: #D0AD7B;
+    --champagne-soft: #E6D4B8;
+    --black-soft: #1B2C3D;
+
+    /* Overlays and Borders */
+    --overlay: rgba(10, 25, 42, 0.75);
+    --border: rgba(181, 138, 85, 0.20);
+    --border-dark: rgba(247, 245, 240, 0.12);
 
   /* Typography */
   --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
